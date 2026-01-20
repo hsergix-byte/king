@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Satoru Gojo - King</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'courier new', sans-serif;
+        }
+
+        body {
+            background-image: url(https://ella.janitorai.com/bot-avatars/VwzZKIRGmMk66Bxc4AIDF.webp?width=1200);
+            background-size: cover;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #e0e0ff;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(15, 10, 30, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            border: 1px solid #3a2a5a;
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff0055, #8a2be2, #0066ff);
+            z-index: 10;
+        }
+
+        .section {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .home {
+            display: block;
+        }
+
+        .chart,
+        .results {
+            display: none;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 10px #8a2be2, 0 0 20px #0066ff;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff0055, #8a2be2, #0066ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            color: #b19cd9;
+            border-bottom: 2px solid #3a2a5a;
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin: 25px 0 15px;
+            color: #a3d9ff;
+            text-align: left;
+            width: 100%;
+        }
+
+        .home p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #b8b8d0;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(135deg, #8a2be2, #0066ff);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.6);
+            background: linear-gradient(135deg, #9a3bf2, #1076ff);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        ol {
+            list-style-type: none;
+            counter-reset: item;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        ol li {
+            counter-increment: item;
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: rgba(40, 30, 60, 0.7);
+            border-radius: 8px;
+            border: 1px solid #3a2a5a;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+            font-size: 1.1rem;
+        }
+
+        ol li::before {
+            content: counter(item) ". ";
+            font-weight: bold;
+            color: #8a2be2;
+            margin-right: 10px;
+        }
+
+        ol li:hover {
+            background-color: rgba(60, 40, 100, 0.8);
+            border-color: #8a2be2;
+            transform: translateX(5px);
+        }
+
+        ol li.selected {
+            background-color: rgba(90, 20, 120, 0.6);
+            border-color: #ff0055;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+        }
+
+        /* Styles pour les résultats seulement */
+        ol li.correct {
+            background-color: rgba(20, 100, 60, 0.7);
+            border-color: #00cc66;
+            position: relative;
+        }
+
+        ol li.correct::after {
+            content: " ✓";
+            color: #00cc66;
+            font-weight: bold;
+            position: absolute;
+            right: 15px;
+        }
+
+        ol li.incorrect {
+            background-color: rgba(120, 20, 40, 0.7);
+            border-color: #ff3333;
+            position: relative;
+        }
+
+        ol li.incorrect::after {
+            content: " ✗";
+            color: #ff3333;
+            font-weight: bold;
+            position: absolute;
+            right: 15px;
+        }
+
+        ol li.user-selected.correct {
+            background-color: rgba(20, 100, 60, 0.9);
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        ol li.user-selected.incorrect {
+            background-color: rgba(180, 20, 40, 0.9);
+            border-color: #ff5555;
+            box-shadow: 0 0 15px rgba(255, 85, 85, 0.5);
+        }
+
+        .results h2 {
+            margin-top: 20px;
+        }
+
+        .score-display {
+            font-size: 5rem;
+            font-weight: bold;
+            margin: 30px 0;
+            background: linear-gradient(90deg, #ff0055, #8a2be2, #0066ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .score-text {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: #b8b8d0;
+        }
+
+        #submit-btn {
+            display: none;
+        }
+
+        .question-counter {
+            align-self: flex-start;
+            margin-bottom: 20px;
+            color: #8a2be2;
+            font-weight: bold;
+            font-size: 1.1rem;
+            background-color: rgba(40, 30, 60, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .gojo-quote {
+            margin-top: 30px;
+            font-style: italic;
+            color: #a3d9ff;
+            border-left: 3px solid #8a2be2;
+            padding-left: 15px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: rgba(40, 30, 60, 0.7);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            height: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8a2be2, #0066ff);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .opinion-note {
+            font-style: italic;
+            color: #b19cd9;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: left;
+            width: 100%;
+        }
+
+        .question-review {
+            margin-bottom: 40px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .question-review h4 {
+            color: #a3d9ff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                max-width: 95%;
+            }
+
+            .section {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            button {
+                padding: 14px 30px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Écran d'accueil -->
+        <div class="section home" id="home">
+            <h1>Welcome to you King - BjB</h1>
+
+            <button id="start-btn">
+                <span>Pendeo eto</span>
+            </button>
+            <div class="gojo-quote">
+                "À travers les cieux et la terre, je suis seul à être honoré."
+            </div>
+        </div>
+
+        <!-- Section du quiz -->
+        <div class="section chart" id="quizz">
+            <div class="question-counter">Question <span id="current-q">1</span>/4</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <h2>Choisis la bonne réponse</h2>
+
+            <div class="question active" id="question-1" data-scored="true">
+                <h3>Quel est le don de Satoru Gojo?</h3>
+                <ol>
+                    <li data-correct="false">L'infini</li>
+                    <li data-correct="true">Le 6ème Œil</li>
+                    <li data-correct="false">Son Sort d'inversion</li>
+                </ol>
+            </div>
+
+            <div class="question" id="question-2" data-scored="true">
+                <h3>Qui est son rival?</h3>
+                <ol>
+                    <li data-correct="false">Toji Zenin</li>
+                    <li data-correct="false">Riumen Sukuna</li>
+                    <li data-correct="false">Kenjaku</li>
+                    <li data-correct="true">Suguru Geto</li>
+                    <li data-correct="false">Aucune réponse juste</li>
+                </ol>
+            </div>
+
+            <div class="question" id="question-3" data-scored="true">
+                <h3>Où a-t-il été scellé?</h3>
+                <ol>
+                    <li data-correct="true">Dans la lisière du supplice</li>
+                    <li data-correct="false">Dans la rivière du supplice</li>
+                    <li data-correct="false">Dans la lisière de l'infini</li>
+                    <li data-correct="false">Aucune réponse juste</li>
+                </ol>
+            </div>
+
+            <div class="question" id="question-4" data-scored="false">
+                <h3>Qui est le plus fort de JJK selon toi?</h3>
+                <p class="opinion-note">Cette question est une question d'opinion et ne compte pas dans votre score</p>
+                <ol>
+                    <li data-opinion="true">Toji</li>
+                    <li data-opinion="true">Gojo</li>
+                    <li data-opinion="true">Sukuna</li>
+                    <li data-opinion="true">Yuji</li>
+                    <li data-opinion="true">Non mentionné ici</li>
+                </ol>
+            </div>
+
+            <div class="controls">
+                <button id="submit-btn">Voir les Résultats</button>
+            </div>
+        </div>
+
+        <!-- Section des résultats -->
+        <div class="section results" id="results">
+            <h2>Résultats du Quiz</h2>
+            <div class="score-display" id="score">0/3</div>
+            <div class="score-text" id="score-message"></div>
+
+            <div id="result-message">
+                <h2 id="success-msg" style="display:none; color:#00cc66;">Bravo vous avez réussi!</h2>
+                <h2 id="fail-msg" style="display:none; color:#ff3333;">Finalement non tu sais rien!</h2>
+            </div>
+
+            <!-- Révision des questions -->
+            <div id="questions-review">
+                <!-- Les questions avec les réponses seront insérées ici par JavaScript -->
+            </div>
+
+            <div id="opinion-result" style="margin-top: 20px;">
+                <h3 style="color:#b19cd9;">Votre opinion :</h3>
+                <p id="user-opinion" style="font-size: 1.2rem; color:#a3d9ff;"></p>
+            </div>
+
+
+
+            <div class="gojo-quote" id="final-quote"></div>
+
+
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestion = 0;
+        let score = 0;
+        const maxScore = 3; // Seules les 3 premières questions sont notées
+        let userOpinion = "";
+        let userAnswers = []; // Pour stocker les réponses de l'utilisateur
+        const questions = document.querySelectorAll('.question');
+        const totalQuestions = questions.length;
+
+        // Éléments DOM
+        const homeSection = document.getElementById('home');
+        const quizSection = document.getElementById('quizz');
+        const resultsSection = document.getElementById('results');
+        const startBtn = document.getElementById('start-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const currentQElement = document.getElementById('current-q');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreElement = document.getElementById('score');
+        const scoreMessageElement = document.getElementById('score-message');
+        const successMsg = document.getElementById('success-msg');
+        const failMsg = document.getElementById('fail-msg');
+        const finalQuoteElement = document.getElementById('final-quote');
+        const userOpinionElement = document.getElementById('user-opinion');
+        const questionsReview = document.getElementById('questions-review');
+
+        // Gestionnaires d'événements
+        startBtn.addEventListener('click', startQuiz);
+        submitBtn.addEventListener('click', showResults);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Démarrer le quiz
+        function startQuiz() {
+            homeSection.style.display = 'none';
+            quizSection.style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            userOpinion = "";
+            userAnswers = [];
+            updateProgressBar();
+            showQuestion(currentQuestion);
+            setupAnswerListeners();
+        }
+
+        // Afficher une question spécifique
+        function showQuestion(index) {
+            // Cacher toutes les questions
+            questions.forEach(q => q.classList.remove('active'));
+            // Afficher la question actuelle
+            questions[index].classList.add('active');
+            currentQElement.textContent = index + 1;
+
+            // Mettre à jour la barre de progression
+            updateProgressBar();
+
+            // Cacher le bouton de soumission sauf pour la dernière question
+            if (index === totalQuestions - 1) {
+                submitBtn.style.display = 'block';
+            } else {
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Mettre à jour la barre de progression
+        function updateProgressBar() {
+            const progress = ((currentQuestion) / totalQuestions) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Configurer les écouteurs d'événements pour les réponses
+        function setupAnswerListeners() {
+            const answers = document.querySelectorAll('.question.active ol li');
+
+            answers.forEach(answer => {
+                // Retirer les anciens écouteurs pour éviter les doublons
+                answer.removeEventListener('click', handleAnswerClick);
+                // Ajouter le nouvel écouteur
+                answer.addEventListener('click', handleAnswerClick);
+            });
+        }
+
+        // Gérer le clic sur une réponse
+        function handleAnswerClick() {
+            const question = this.closest('.question');
+            const isScoredQuestion = question.getAttribute('data-scored') === 'true';
+            const questionId = question.id;
+            const questionIndex = Array.from(questions).indexOf(question);
+
+            // Enregistrer la réponse sélectionnée
+            const answerText = this.textContent.trim();
+            const isCorrect = this.getAttribute('data-correct') === 'true';
+
+            // Stocker la réponse de l'utilisateur
+            userAnswers[questionIndex] = {
+                question: question.querySelector('h3').textContent,
+                answer: answerText,
+                isCorrect: isCorrect,
+                isScored: isScoredQuestion
+            };
+
+            // Si c'est une question notée et que la réponse est correcte, augmenter le score
+            if (isScoredQuestion && isCorrect) {
+                score++;
+            }
+
+            // Si c'est la question d'opinion, enregistrer l'opinion
+            if (!isScoredQuestion) {
+                userOpinion = answerText;
+            }
+
+            // Marquer la réponse comme sélectionnée visuellement
+            const answers = question.querySelectorAll('ol li');
+            answers.forEach(a => a.classList.remove('selected'));
+            this.classList.add('selected');
+
+            // Attendre un peu pour montrer la sélection, puis passer à la question suivante
+            setTimeout(() => {
+                // Si ce n'est pas la dernière question, passer à la suivante
+                if (questionIndex < totalQuestions - 1) {
+                    currentQuestion = questionIndex + 1;
+                    showQuestion(currentQuestion);
+                    setupAnswerListeners();
+                } else {
+                    // Si c'est la dernière question, montrer le bouton de soumission
+                    submitBtn.style.display = 'block';
+                }
+            }, 300); // Petit délai pour montrer la sélection
+        }
+
+        // Afficher les résultats
+        function showResults() {
+            // Afficher la section des résultats
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+
+            // Afficher le score
+            scoreElement.textContent = `${score}/${maxScore}`;
+
+            // Afficher les questions avec les réponses correctes et les réponses de l'utilisateur
+            displayQuestionsReview();
+
+            // Afficher l'opinion de l'utilisateur
+            if (userOpinion) {
+                userOpinionElement.textContent = `Vous pensez que ${userOpinion} est le plus fort.`;
+            }
+
+            // Déterminer le message en fonction du score
+            let message = "";
+            let quote = "";
+
+            if (score === maxScore) {
+                message = "Parfait! Vous êtes un véritable expert de Satoru Gojo!";
+                successMsg.style.display = 'block';
+                failMsg.style.display = 'none';
+                quote = "« Je suis le plus fort. » - Satoru Gojo";
+            } else if (score >= 2) {
+                message = "Bon score! Vous connaissez bien Satoru Gojo.";
+                successMsg.style.display = 'block';
+                failMsg.style.display = 'none';
+                quote = "« Quand on dépasse ses limites, on découvre un nouveau soi. » - Satoru Gojo";
+            } else {
+                message = "Vous devriez revoir vos connaissances sur Gojo!";
+                successMsg.style.display = 'none';
+                failMsg.style.display = 'block';
+                quote = "« La faiblesse n'est pas un crime. Rester faible en est un. » - Satoru Gojo";
+            }
+
+            scoreMessageElement.textContent = message;
+            finalQuoteElement.textContent = quote;
+        }
+
+        // Afficher la révision des questions avec les bonnes réponses
+        function displayQuestionsReview() {
+            questionsReview.innerHTML = "";
+
+            // Pour chaque question notée (les 3 premières)
+            for (let i = 0; i < 3; i++) {
+                const question = questions[i];
+                const questionText = question.querySelector('h3').textContent;
+                const answers = question.querySelectorAll('ol li');
+                const userAnswer = userAnswers[i] ? userAnswers[i].answer : "Aucune réponse";
+                const userWasCorrect = userAnswers[i] ? userAnswers[i].isCorrect : false;
+
+                // Créer un élément pour la révision de cette question
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = 'question-review';
+
+                // Titre de la question
+                const questionTitle = document.createElement('h4');
+                questionTitle.textContent = questionText;
+                reviewDiv.appendChild(questionTitle);
+
+                // Liste des réponses
+                const answerList = document.createElement('ol');
+
+                // Pour chaque réponse possible
+                answers.forEach((answerEl, index) => {
+                    const answerText = answerEl.textContent.trim();
+                    const isCorrect = answerEl.getAttribute('data-correct') === 'true';
+                    const isUserAnswer = userAnswer === answerText;
+
+                    const listItem = document.createElement('li');
+                    listItem.textContent = answerText;
+
+                    // Appliquer les classes appropriées
+                    if (isCorrect) {
+                        listItem.classList.add('correct');
+                    }
+
+                    if (isUserAnswer) {
+                        listItem.classList.add('user-selected');
+                        if (!isCorrect) {
+                            listItem.classList.add('incorrect');
+                        }
+                    }
+
+                    answerList.appendChild(listItem);
+                });
+
+                reviewDiv.appendChild(answerList);
+                questionsReview.appendChild(reviewDiv);
+            }
+        }
+
+        // Redémarrer le quiz
+        function restartQuiz() {
+            // Réinitialiser toutes les réponses sélectionnées
+            const allAnswers = document.querySelectorAll('ol li');
+            allAnswers.forEach(answer => {
+                answer.classList.remove('selected', 'correct', 'incorrect', 'user-selected');
+            });
+
+            // Réinitialiser la barre de progression
+            progressBar.style.width = '0%';
+
+            // Revenir à l'écran d'accueil
+            resultsSection.style.display = 'none';
+            homeSection.style.display = 'block';
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function () {
+            // S'assurer que seul l'écran d'accueil est visible au début
+            homeSection.style.display = 'block';
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+        });
+    </script>
+</body>
+
+</html>
